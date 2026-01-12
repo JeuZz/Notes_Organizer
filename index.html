@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes Organizer</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 600px; margin: auto; }
+    h1 { text-align: center; }
+    .note { border: 1px solid #ccc; padding: 10px; margin: 5px 0; border-radius: 5px; }
+    .category { font-weight: bold; margin-top: 20px; }
+    .github-link { text-align: center; margin-bottom: 20px; }
+    button { margin-top: 10px; }
+    input, textarea, select { width: 100%; padding: 5px; margin-top: 5px; }
+  </style>
+</head>
+<body>
+
+  <h1>Notes Organizer</h1>
+  <div class="github-link">
+    <a href="https://github.com/YOUR_USERNAME" target="_blank">Visit My GitHub</a>
+  </div>
+
+  <form id="noteForm">
+    <input type="text" id="title" placeholder="Note Title" required>
+    <select id="category">
+      <option>Personal</option>
+      <option>Work</option>
+      <option>Ideas</option>
+      <option>Other</option>
+    </select>
+    <textarea id="content" rows="4" placeholder="Note content" required></textarea>
+    <button type="submit">Add Note</button>
+  </form>
+
+  <div id="notesContainer"></div>
+
+  <script>
+    const notesContainer = document.getElementById('notesContainer');
+    const noteForm = document.getElementById('noteForm');
+
+    // Load notes from localStorage
+    let notes = JSON.parse(localStorage.getItem('notes')) || [];
+
+    function displayNotes() {
+      notesContainer.innerHTML = '';
+      const categories = ['Personal', 'Work', 'Ideas', 'Other'];
+      categories.forEach(cat => {
+        const catNotes = notes.filter(n => n.category === cat);
+        if (catNotes.length) {
+          const catHeader = document.createElement('div');
+          catHeader.className = 'category';
+          catHeader.textContent = cat;
+          notesContainer.appendChild(catHeader);
+
+          catNotes.forEach(n => {
+            const noteDiv = document.createElement('div');
+            noteDiv.className = 'note';
+            noteDiv.innerHTML = `<strong>${n.title}</strong><p>${n.content}</p>`;
+            notesContainer.appendChild(noteDiv);
+          });
+        }
+      });
+    }
+
+    noteForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('title').value;
+      const category = document.getElementById('category').value;
+      const content = document.getElementById('content').value;
+
+      notes.push({ title, category, content });
+      localStorage.setItem('notes', JSON.stringify(notes));
+      displayNotes();
+
+      noteForm.reset();
+    });
+
+    // Initial display
+    displayNotes();
+  </script>
+
+</body>
+</html>
